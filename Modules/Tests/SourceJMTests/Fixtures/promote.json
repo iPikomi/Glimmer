@@ -1,0 +1,12 @@
+[
+  {"id": 30, "title": "本周推荐", "slug": "promote", "type": "promote", "filter_val": 30,
+   "content": [{"id": 500001, "name": "测试漫画一", "author": "作者甲", "image": "", "tags": ["标签A", 2],
+                "category": {"title": "同人"}, "category_sub": {"title": "同人"}}]},
+  {"id": "26", "title": "每周连载更新", "slug": "serialization", "type": "list", "filter_val": "",
+   "content": [{"id": "500002", "name": "测试漫画二", "author": ["作者乙", "作者丙"]}]},
+  {"id": 999, "title": "韩漫", "slug": "", "type": "category", "filter_val": "hanman",
+   "content": [{"id": 500003, "name": "测试漫画三"}]},
+  {"id": 77, "title": "禁漫小说", "slug": "novel", "type": "novel", "filter_val": "",
+   "content": [{"id": 1, "name": "不显示"}]},
+  {"id": 78, "title": "空分区", "slug": "", "type": "", "filter_val": "", "content": []}
+]

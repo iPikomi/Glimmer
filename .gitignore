@@ -1,0 +1,30 @@
+.DS_Store
+build/
+private/
+backups/
+__pycache__/
+*.pyc
+*.p12
+*.pfx
+*.mobileprovision
+*.jmaccess
+*.key
+*.pem
+*.crt
+*.cer
+*.keychain*
+*.ipa
+
+# Generated Xcode project (run xcodegen generate)
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+.swiftpm/
+Modules/.build/
+
+# Source configuration and other secrets never enter the repo
+*.local.json
+/Secrets*
+/private/**/Secrets*
+*.secrets.json

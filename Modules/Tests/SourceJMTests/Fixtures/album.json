@@ -1,0 +1,11 @@
+{
+  "id": 500000, "name": "测试详情", "description": "这是一段简介", "image": "",
+  "author": "单个作者", "tags": ["标签A", 7], "actors": ["角色A"], "works": null,
+  "total_views": "1001", "likes": true, "comment_total": null, "total_photos": "128",
+  "related_list": [{"id": 9, "name": "相关", "author": "相关作者", "category": {"title": "分类"}}],
+  "series": [
+    {"id": 500012, "name": "第二话", "sort": "2"},
+    {"id": 500011, "name": "", "sort": "1"},
+    {"id": 500013, "name": "第三话", "sort": "x"}
+  ]
+}

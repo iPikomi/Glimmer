@@ -1,0 +1,67 @@
+name: Release unsigned IPA
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, e.g. v0.1.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode
+        run: xcodebuild -version
+
+      # The mosaic veil is a Metal shader; Xcode 26 ships its compiler as a separate download.
+      - name: Install Metal Toolchain
+        run: xcodebuild -downloadComponent MetalToolchain
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate --spec project.yml --quiet
+
+      - name: Build (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild -project Glimmer.xcodeproj -scheme Glimmer \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData build \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | tail -n 200
+
+      - name: Package IPA
+        run: |
+          mkdir -p dist/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/Glimmer.app dist/Payload/
+          xcrun strip -x -S dist/Payload/Glimmer.app/Glimmer
+          if LC_ALL=C grep -aErq '/Users/|/private/var/folders/' dist/Payload; then
+            echo "Local build path found in the app bundle."
+            exit 1
+          fi
+          cd dist && zip -Xqry "Glimmer-${TAG#v}-unsigned.ipa" Payload
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          IPA=$(ls dist/*.ipa)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$IPA" --clobber
+          else
+            gh release create "$TAG" "$IPA" --target "$GITHUB_SHA" --title "Glimmer $TAG" \
+              --notes "仅限年满 18 岁且达到当地法定成年年龄的用户在法律允许的地区使用。需要 iOS 26 或更高版本，IPA 需自行签名。对应源码见本版本的 Source code。"
+          fi
